@@ -62,7 +62,7 @@ class ShortcutTask:
         self._status = Status('开始录音', spinner='point')
 
         # 录音状态悬浮提示（屏幕浮动条，可通过配置关闭）
-        self._rec_toast = RecordingToast()
+        self._rec_toast: RecordingToast
 
     @property
     def state(self) -> ClientState:
@@ -82,6 +82,7 @@ class ShortcutTask:
 
         # 记录开始时间
         self.recording_start_time = time.time()
+        self._rec_toast = RecordingToast(self.recording_start_time)
         self.is_recording = True
 
         # 将开始标志放入队列

@@ -24,7 +24,7 @@ from core.client.udp.udp_broadcaster import broadcast_output_udp
 from core.tools.zhconv import convert as zhconv_convert
 from core.client.audio.file_manager import AudioFileManager
 from core.client.llm.llm_write_md import write_llm_md
-from core.client.ui.recording_toast import close_active as close_recording_hud
+from core.client.ui.recording_toast import close_active as close_recording_hud, result_for
 
 if TYPE_CHECKING:
     from core.client.state import ClientState
@@ -170,7 +170,8 @@ class ResultProcessor:
                 try:
                     message = await self.ws.receive()
                     if message is None: break
-                    await self._handle_message(message)
+                    with result_for(message.time_start):
+                        await self._handle_message(message)
                 except Exception as e:
                     logger.debug(f"连接异常中断: {e}")
                     break

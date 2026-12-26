@@ -9,7 +9,9 @@
 > [!NOTE]
 > **关于本仓库**：这是基于 [HaujetZhao/CapsWriter-Offline](https://github.com/HaujetZhao/CapsWriter-Offline) 的**个人 fork，仅作个人使用记录**，不作为公开项目维护，请优先使用[上游原版](https://github.com/HaujetZhao/CapsWriter-Offline)——绝大部分功能、模型与文档都出自原作者之手。
 >
-> 本仓相对上游只有四处个人化改动，都只是**默认值/配置层面**的取舍，改回上游行为随时可以：
+> [本仓发布包](https://github.com/rockbenben/CapsWriter-Offline/releases)仅含客户端，需连接已启动的服务端。
+>
+> 本仓的四处个人化设置及恢复方法：
 >
 > | # | 改动 | 上游默认 | 本仓默认 | 怎么改回去 |
 > | --- | --- | --- | --- | --- |

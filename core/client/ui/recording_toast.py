@@ -18,6 +18,8 @@
 from __future__ import annotations
 
 import threading
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Optional
 
 from config_client import ClientConfig as Config
@@ -31,11 +33,25 @@ _active_lock = threading.Lock()
 _active: Optional['RecordingToast'] = None
 
 
+# 录音开始时间由本地队列传递，服务端原样返回。to_thread 也会继承这个上下文。
+_result_start: ContextVar[Optional[float]] = ContextVar('recording_result_start', default=None)
+
+
+@contextmanager
+def result_for(started_at: float):
+    token = _result_start.set(started_at)
+    try:
+        yield
+    finally:
+        _result_start.reset(token)
+
+
 def close_active() -> None:
     """关闭当前活动胶囊；无活动实例时 no-op"""
     with _active_lock:
         inst = _active
-    if inst is not None:
+    owner = _result_start.get()
+    if inst is not None and (owner is None or inst.started_at == owner):
         inst.stop()
 
 
@@ -55,10 +71,11 @@ def _unregister(inst: 'RecordingToast') -> None:
 class RecordingToast:
     """录音状态悬浮提示
 
-    每个快捷键任务持有一个独立实例，与 Status 控制台动画一一对应。
+    每次录音使用独立实例，避免旧窗口回调影响下一次录音。
     """
 
-    def __init__(self) -> None:
+    def __init__(self, started_at: float) -> None:
+        self.started_at = started_at
         self._manager = None
         self._msg_id: Optional[str] = None
 

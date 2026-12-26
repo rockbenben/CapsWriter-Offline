@@ -97,3 +97,21 @@ def test_manager_close_before_window_creation_leaves_no_orphan():
     mgr.close_toast(msg_id)          # 立即关闭,大概率早于 100ms 队列轮询建窗
     time.sleep(1.0)                  # 给足轮询周期
     assert all(getattr(w, '_msg_id', None) != msg_id for w in mgr.active_windows)
+
+
+def test_late_result_does_not_close_next_recording(monkeypatch):
+    import asyncio
+    from unittest.mock import Mock
+    from core.client.ui import recording_toast as hud
+    from core.tools.asyncio_to_thread import to_thread
+
+    current = hud.RecordingToast(2.0)
+    monkeypatch.setattr(current, "stop", Mock())
+    monkeypatch.setattr(hud, "_active", current)
+    with hud.result_for(1.0):
+        asyncio.run(to_thread(hud.close_active))
+        hud.close_active()
+    current.stop.assert_not_called()
+    with hud.result_for(2.0):
+        hud.close_active()
+    current.stop.assert_called_once()
